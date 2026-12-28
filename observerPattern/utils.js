@@ -7,9 +7,9 @@ class Observer{
     }
     publish(message){
         this.data.push(message);
-        this.notify();
+        this.broadcast();
     }
-    notify(){
+    broadcast(){
         this.subscribers.forEach(user=>{
             user.notify(this.data);
         })
