@@ -1,0 +1,72 @@
+<html>
+
+<head>
+
+</head>
+
+<body>
+    <h1 id="counter">0</h1>
+    <button onclick="add()"> + </button>
+    <button onclick="minus()"> - </button>
+</body>
+<!-- <script src="./signals.js"></script> -->
+
+<script>
+
+    let activeSubscriber = null;
+
+    function signal(initialValue) {
+        let value = initialValue;
+        const subscribers = new Set();
+
+        return {
+            get value() {
+                // If a reactive function is currently running, subscribe it to this signal
+                if (activeSubscriber) {
+                    subscribers.add(activeSubscriber);
+                }
+                return value;
+            },
+            set value(newValue) {
+                if (Object.is(value, newValue)) return;
+                value = newValue;
+                //   console.log("subscribers:", ...subscribers);
+                // Clone the Set to prevent infinite loops if an effect modifies dependencies
+                [...subscribers].forEach((fn) => fn());
+            }
+        };
+    }
+
+    function effect(fn) {
+        const execute = () => {
+            const prevSubscriber = activeSubscriber;
+            activeSubscriber = execute; // Set this effect as the active listener
+            try {
+                fn();
+            } finally {
+                activeSubscriber = prevSubscriber; // Restore previous listener (supports nesting)
+            }
+        };
+
+        execute(); // Run immediately to establish initial dependencies
+    }
+
+    const counter = signal(1);
+
+    function add() {
+        counter.value = counter.value + 1;
+    }
+
+    function minus() {
+        counter.value = counter.value - 1;
+    }
+
+
+    effect(() => {
+        const displayCounter = document.getElementById('counter');
+        displayCounter.innerHTML = counter.value;
+    });
+
+</script>
+
+</html>
